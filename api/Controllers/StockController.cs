@@ -1,4 +1,8 @@
+
 using api.Data;
+using api.Mappers;
+using api.Model;
+using api.Dtos.Stock;
 using Microsoft.AspNetCore.Mvc;
 
 namespace api.Controllers
@@ -14,25 +18,46 @@ namespace api.Controllers
             _context = context;
         }
 
+        // GET: api/Stock
         [HttpGet]
         public IActionResult GetAll()
         {
-            var stocks = _context.Stocks.ToList();
+            var stocks = _context.Stocks
+                .ToList()
+                .Select(stock => stock.ToStockDto());
 
             return Ok(stocks);
         }
 
+        // GET: api/Stock/{id}
         [HttpGet("{id}")]
         public IActionResult GetById(int id)
         {
-            var stock = _context.Stocks.FirstOrDefault(s => s.Id == id);
+            var stock = _context.Stocks
+                .FirstOrDefault(s => s.Id == id);
 
             if (stock == null)
             {
                 return NotFound();
             }
 
-            return Ok(stock);
+            return Ok(stock.ToStockDto());
+        }
+
+        // POST: api/Stock
+        [HttpPost]
+        public IActionResult Create([FromBody] CreateStockRequestDto stockDto)
+        {
+            var stock = stockDto.ToStockModel();
+
+            _context.Stocks.Add(stock);
+            _context.SaveChanges();
+
+            return CreatedAtAction(
+                nameof(GetById),
+                new { id = stock.Id },
+                stock.ToStockDto()
+            );
         }
     }
 }
