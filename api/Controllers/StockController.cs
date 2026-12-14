@@ -4,6 +4,7 @@ using api.Mappers;
 using api.Model;
 using api.Dtos.Stock;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace api.Controllers
 {
@@ -20,21 +21,23 @@ namespace api.Controllers
 
         // GET: api/Stock
         [HttpGet]
-        public IActionResult GetAll()
+        public async Task<IActionResult> GetAll()
         {
-            var stocks = _context.Stocks
-                .ToList()
+            var stocks = await _context.Stocks
+                .ToListAsync();
+
+            var stockDtos = stocks
                 .Select(stock => stock.ToStockDto());
 
-            return Ok(stocks);
+            return Ok(stockDtos);
         }
 
         // GET: api/Stock/{id}
         [HttpGet("{id}")]
-        public IActionResult GetById(int id)
+        public async Task<IActionResult> GetById(int id)
         {
-            var stock = _context.Stocks
-                .FirstOrDefault(s => s.Id == id);
+            var stock = await _context.Stocks
+                .FirstOrDefaultAsync(s => s.Id == id);
 
             if (stock == null)
             {
@@ -46,14 +49,14 @@ namespace api.Controllers
 
         // POST: api/Stock
         [HttpPost]
-        public IActionResult Create(
+        public async Task<IActionResult> Create(
             [FromBody] CreateStockRequestDto stockDto
         )
         {
             var stock = stockDto.ToStockModel();
 
-            _context.Stocks.Add(stock);
-            _context.SaveChanges();
+            await _context.Stocks.AddAsync(stock);
+            await _context.SaveChangesAsync();
 
             return CreatedAtAction(
                 nameof(GetById),
@@ -64,13 +67,13 @@ namespace api.Controllers
 
         // PUT: api/Stock/{id}
         [HttpPut("{id}")]
-        public IActionResult Update(
+        public async Task<IActionResult> Update(
             int id,
             [FromBody] UpdateStockRequestDto stockDto
         )
         {
-            var stock = _context.Stocks
-                .FirstOrDefault(s => s.Id == id);
+            var stock = await _context.Stocks
+                .FirstOrDefaultAsync(s => s.Id == id);
 
             if (stock == null)
             {
@@ -78,17 +81,20 @@ namespace api.Controllers
             }
 
             stockDto.UpdateStockModel(stock);
-            _context.SaveChanges();
+
+            await _context.SaveChangesAsync();
 
             return NoContent();
-
         }
 
+        // DELETE: api/Stock/{id}
         [HttpDelete("{id}")]
-        public IActionResult Delete([FromRoute]int id)
+        public async Task<IActionResult> Delete(
+            [FromRoute] int id
+        )
         {
-            var stock = _context.Stocks
-                .FirstOrDefault(s => s.Id == id);
+            var stock = await _context.Stocks
+                .FirstOrDefaultAsync(s => s.Id == id);
 
             if (stock == null)
             {
@@ -96,11 +102,10 @@ namespace api.Controllers
             }
 
             _context.Stocks.Remove(stock);
-            _context.SaveChanges();
+
+            await _context.SaveChangesAsync();
 
             return NoContent();
         }
-
-
     }
 }
