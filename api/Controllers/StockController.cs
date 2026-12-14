@@ -46,7 +46,9 @@ namespace api.Controllers
 
         // POST: api/Stock
         [HttpPost]
-        public IActionResult Create([FromBody] CreateStockRequestDto stockDto)
+        public IActionResult Create(
+            [FromBody] CreateStockRequestDto stockDto
+        )
         {
             var stock = stockDto.ToStockModel();
 
@@ -59,5 +61,46 @@ namespace api.Controllers
                 stock.ToStockDto()
             );
         }
+
+        // PUT: api/Stock/{id}
+        [HttpPut("{id}")]
+        public IActionResult Update(
+            int id,
+            [FromBody] UpdateStockRequestDto stockDto
+        )
+        {
+            var stock = _context.Stocks
+                .FirstOrDefault(s => s.Id == id);
+
+            if (stock == null)
+            {
+                return NotFound();
+            }
+
+            stockDto.UpdateStockModel(stock);
+            _context.SaveChanges();
+
+            return NoContent();
+
+        }
+
+        [HttpDelete("{id}")]
+        public IActionResult Delete([FromRoute]int id)
+        {
+            var stock = _context.Stocks
+                .FirstOrDefault(s => s.Id == id);
+
+            if (stock == null)
+            {
+                return NotFound();
+            }
+
+            _context.Stocks.Remove(stock);
+            _context.SaveChanges();
+
+            return NoContent();
+        }
+
+
     }
 }
