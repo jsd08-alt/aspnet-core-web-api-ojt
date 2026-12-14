@@ -1,10 +1,8 @@
 
-using api.Data;
+using api.Interface;
 using api.Mappers;
-using api.Model;
 using api.Dtos.Stock;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace api.Controllers
 {
@@ -12,19 +10,18 @@ namespace api.Controllers
     [ApiController]
     public class StockController : ControllerBase
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IStockRepository _stockRepository;
 
-        public StockController(ApplicationDbContext context)
+        public StockController(IStockRepository stockRepository)
         {
-            _context = context;
+            _stockRepository = stockRepository;
         }
 
         // GET: api/Stock
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            var stocks = await _context.Stocks
-                .ToListAsync();
+            var stocks = await _stockRepository.GetAllAsync();
 
             var stockDtos = stocks
                 .Select(stock => stock.ToStockDto());
@@ -36,8 +33,7 @@ namespace api.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
-            var stock = await _context.Stocks
-                .FirstOrDefaultAsync(s => s.Id == id);
+            var stock = await _stockRepository.GetByIdAsync(id);
 
             if (stock == null)
             {
@@ -55,8 +51,7 @@ namespace api.Controllers
         {
             var stock = stockDto.ToStockModel();
 
-            await _context.Stocks.AddAsync(stock);
-            await _context.SaveChangesAsync();
+            await _stockRepository.CreateAsync(stock);
 
             return CreatedAtAction(
                 nameof(GetById),
@@ -72,8 +67,7 @@ namespace api.Controllers
             [FromBody] UpdateStockRequestDto stockDto
         )
         {
-            var stock = await _context.Stocks
-                .FirstOrDefaultAsync(s => s.Id == id);
+            var stock = await _stockRepository.GetByIdAsync(id);
 
             if (stock == null)
             {
@@ -82,28 +76,21 @@ namespace api.Controllers
 
             stockDto.UpdateStockModel(stock);
 
-            await _context.SaveChangesAsync();
+            await _stockRepository.UpdateAsync(stock);
 
             return NoContent();
         }
 
         // DELETE: api/Stock/{id}
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(
-            [FromRoute] int id
-        )
+        public async Task<IActionResult> Delete(int id)
         {
-            var stock = await _context.Stocks
-                .FirstOrDefaultAsync(s => s.Id == id);
+            var stock = await _stockRepository.DeleteAsync(id);
 
             if (stock == null)
             {
                 return NotFound();
             }
-
-            _context.Stocks.Remove(stock);
-
-            await _context.SaveChangesAsync();
 
             return NoContent();
         }
