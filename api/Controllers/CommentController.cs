@@ -89,5 +89,20 @@ namespace api.Controllers
 
             return Ok(updatedComment.ToCommentDto());
         }
+
+       [HttpDelete]
+       [Route("{id:int}")]
+
+        public async Task<IActionResult> Delete([FromRoute] int id)
+        {
+             var commentModel = await _commentRepository.DeleteAsync(id);  
+
+               if (commentModel == null)
+               {
+                    return NotFound("Comment not found.");
+               }
+
+               return Ok(commentModel.ToCommentDto());
+        }
     }
 }
