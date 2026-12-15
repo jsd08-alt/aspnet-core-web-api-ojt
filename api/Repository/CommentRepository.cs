@@ -1,4 +1,3 @@
-
 using api.Data;
 using api.Interface;
 using api.Model;
@@ -27,12 +26,33 @@ namespace api.Repository
             return await _context.Comments.FindAsync(id);
         }
 
+        // CREATE
         public async Task<Comment> CreateAsync(Comment comment)
         {
             await _context.Comments.AddAsync(comment);
             await _context.SaveChangesAsync();
 
             return comment;
+        }
+
+        // UPDATE
+        public async Task<Comment?> UpdateAsync(
+            int id,
+            Comment commentModel)
+        {
+            var existingComment = await _context.Comments.FindAsync(id);
+
+            if (existingComment == null)
+            {
+                return null;
+            }
+
+            existingComment.Title = commentModel.Title;
+            existingComment.Content = commentModel.Content;
+
+            await _context.SaveChangesAsync();
+
+            return existingComment;
         }
     }
 }

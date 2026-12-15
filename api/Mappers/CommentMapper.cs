@@ -1,4 +1,3 @@
-
 using api.Model;
 using api.Dtos.Comment;
 
@@ -6,6 +5,7 @@ namespace api.Mappers
 {
     public static class CommentMappers
     {
+        // MODEL TO DTO
         public static CommentDto ToCommentDto(this Comment commentModel)
         {
             return new CommentDto
@@ -18,6 +18,7 @@ namespace api.Mappers
             };
         }
 
+        // CREATE DTO TO MODEL
         public static Comment ToCommentFromCreate(
             this CreateCommentDto commentDto,
             int stockId)
@@ -28,6 +29,17 @@ namespace api.Mappers
                 Content = commentDto.Content,
                 CreatedOn = DateTime.UtcNow,
                 StockId = stockId
+            };
+        }
+
+        // UPDATE DTO TO MODEL
+        public static Comment ToCommentFromUpdate(
+            this UpdateCommentRequestDto commentDto)
+        {
+            return new Comment
+            {
+                Title = commentDto.Title,
+                Content = commentDto.Content
             };
         }
     }

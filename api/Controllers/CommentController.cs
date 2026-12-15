@@ -1,4 +1,3 @@
-
 using api.Interface;
 using api.Mappers;
 using api.Dtos.Comment;
@@ -68,6 +67,27 @@ namespace api.Controllers
                 new { id = commentModel.Id },
                 commentModel.ToCommentDto()
             );
+        }
+
+        // UPDATE COMMENT
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> Update(
+            [FromRoute] int id,
+            [FromBody] UpdateCommentRequestDto updateDto)
+        {
+            var commentModel = updateDto.ToCommentFromUpdate();
+
+            var updatedComment = await _commentRepository.UpdateAsync(
+                id,
+                commentModel
+            );
+
+            if (updatedComment == null)
+            {
+                return NotFound($"Comment with ID {id} not found.");
+            }
+
+            return Ok(updatedComment.ToCommentDto());
         }
     }
 }
