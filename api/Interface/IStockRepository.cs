@@ -6,7 +6,7 @@ namespace api.Interface
     public interface IStockRepository
     {
         Task<List<Stock>> GetAllAsync();
-
+    
         Task<Stock?> GetByIdAsync(int id);
 
         Task<Stock> CreateAsync(Stock stock);
