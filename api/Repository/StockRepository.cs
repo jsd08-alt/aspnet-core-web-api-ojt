@@ -18,13 +18,16 @@ namespace api.Repository
         // GET ALL
         public async Task<List<Stock>> GetAllAsync()
         {
-            return await _context.Stocks.ToListAsync();
+            return await _context.Stocks
+                .Include(s => s.Comments)
+                .ToListAsync();
         }
 
         // GET BY ID
         public async Task<Stock?> GetByIdAsync(int id)
         {
             return await _context.Stocks
+                .Include(s => s.Comments)
                 .FirstOrDefaultAsync(s => s.Id == id);
         }
 

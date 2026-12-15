@@ -1,10 +1,13 @@
+
 using api.Model;
 using api.Dtos.Stock;
+using api.Mappers;
 
 namespace api.Mappers
 {
     public static class StockMappers
     {
+        // MODEL TO DTO
         public static StockDto ToStockDto(this Stock stockModel)
         {
             return new StockDto
@@ -15,10 +18,15 @@ namespace api.Mappers
                 Purchase = stockModel.Purchase,
                 LastDiv = stockModel.LastDiv,
                 Industry = stockModel.Industry,
-                MarketCap = stockModel.MarketCap
+                MarketCap = stockModel.MarketCap,
+
+                Comments = stockModel.Comments
+                    .Select(c => c.ToCommentDto())
+                    .ToList()
             };
         }
 
+        // CREATE DTO TO MODEL
         public static Stock ToStockModel(this CreateStockRequestDto stockDto)
         {
             return new Stock
@@ -32,7 +40,10 @@ namespace api.Mappers
             };
         }
 
-        public static void UpdateStockModel(this UpdateStockRequestDto stockDto, Stock stockModel)
+        // UPDATE DTO TO MODEL
+        public static void UpdateStockModel(
+            this UpdateStockRequestDto stockDto,
+            Stock stockModel)
         {
             stockModel.Symbol = stockDto.Symbol;
             stockModel.CompanyName = stockDto.CompanyName;

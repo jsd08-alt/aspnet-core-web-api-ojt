@@ -20,5 +20,11 @@ namespace api.Repository
         {
             return await _context.Comments.ToListAsync();
         }
+
+        // GET BY ID
+        public async Task<Comment?> GetByIdAsync(int id)
+        {
+            return await _context.Comments.FindAsync(id);
+        }
     }
 }

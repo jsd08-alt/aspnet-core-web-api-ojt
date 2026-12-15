@@ -1,6 +1,7 @@
 
 using api.Interface;
-using api.Model;
+using api.Mappers;
+using api.Dtos.Comment;
 using Microsoft.AspNetCore.Mvc;
 
 namespace api.Controllers
@@ -18,11 +19,29 @@ namespace api.Controllers
 
         // GET ALL
         [HttpGet]
-        public async Task<ActionResult<List<Commit>>> GetAll()
+        public async Task<ActionResult<List<CommentDto>>> GetAll()
         {
             var comments = await _commentRepository.GetAllAsync();
 
-            return Ok(comments);
+            var commentDtos = comments
+                .Select(comment => comment.ToCommentDto())
+                .ToList();
+
+            return Ok(commentDtos);
+        }
+
+        // GET BY ID
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<CommentDto>> GetById(int id)
+        {
+            var comment = await _commentRepository.GetByIdAsync(id);
+
+            if (comment == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(comment.ToCommentDto());
         }
     }
 }
