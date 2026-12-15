@@ -9,6 +9,12 @@ namespace api.Model
 
         public string Content { get; set; } = string.Empty;
 
-        public DateTime CreatedOn { get; set; } = DateTime.Now;
+        public DateTime CreatedOn { get; set; } = DateTime.UtcNow;
+
+        // Foreign Key
+        public int StockId { get; set; }
+
+        // Navigation Property
+        public Stock? Stock { get; set; }
     }
 }

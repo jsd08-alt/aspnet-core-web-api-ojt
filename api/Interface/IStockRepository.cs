@@ -14,5 +14,7 @@ namespace api.Interface
         Task<Stock> UpdateAsync(Stock stock);
 
         Task<Stock?> DeleteAsync(int id);
+
+        Task<bool> StockExistsAsync(int id);
     }
 }

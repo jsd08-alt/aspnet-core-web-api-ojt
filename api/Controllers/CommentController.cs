@@ -11,10 +11,14 @@ namespace api.Controllers
     public class CommentController : ControllerBase
     {
         private readonly ICommentRepository _commentRepository;
+        private readonly IStockRepository _stockRepository;
 
-        public CommentController(ICommentRepository commentRepository)
+        public CommentController(
+            ICommentRepository commentRepository,
+            IStockRepository stockRepository)
         {
             _commentRepository = commentRepository;
+            _stockRepository = stockRepository;
         }
 
         // GET ALL
@@ -42,6 +46,28 @@ namespace api.Controllers
             }
 
             return Ok(comment.ToCommentDto());
+        }
+
+        // CREATE COMMENT FOR A STOCK
+        [HttpPost("{stockId:int}")]
+        public async Task<IActionResult> Create(
+            [FromRoute] int stockId,
+            [FromBody] CreateCommentDto commentDto)
+        {
+            if (!await _stockRepository.StockExistsAsync(stockId))
+            {
+                return BadRequest($"Stock with ID {stockId} not found.");
+            }
+
+            var commentModel = commentDto.ToCommentFromCreate(stockId);
+
+            await _commentRepository.CreateAsync(commentModel);
+
+            return CreatedAtAction(
+                nameof(GetById),
+                new { id = commentModel.Id },
+                commentModel.ToCommentDto()
+            );
         }
     }
 }
