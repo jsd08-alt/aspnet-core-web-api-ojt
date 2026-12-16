@@ -21,6 +21,9 @@ namespace api.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
+            if(!ModelState.IsValid)
+                return BadRequest(ModelState);
+
             var stocks = await _stockRepository.GetAllAsync();
 
             var stockDtos = stocks
@@ -30,9 +33,12 @@ namespace api.Controllers
         }
 
         // GET: api/Stock/{id}
-        [HttpGet("{id}")]
+        [HttpGet("{id:int}")]
         public async Task<IActionResult> GetById(int id)
         {
+            if(!ModelState.IsValid)
+                return BadRequest(ModelState);
+
             var stock = await _stockRepository.GetByIdAsync(id);
 
             if (stock == null)
@@ -49,6 +55,9 @@ namespace api.Controllers
             [FromBody] CreateStockRequestDto stockDto
         )
         {
+            if(!ModelState.IsValid)
+                return BadRequest(ModelState);
+
             var stock = stockDto.ToStockModel();
 
             await _stockRepository.CreateAsync(stock);
@@ -61,12 +70,15 @@ namespace api.Controllers
         }
 
         // PUT: api/Stock/{id}
-        [HttpPut("{id}")]
+        [HttpPut("{id:int}")]
         public async Task<IActionResult> Update(
             int id,
             [FromBody] UpdateStockRequestDto stockDto
         )
         {
+            if(!ModelState.IsValid)
+                return BadRequest(ModelState);
+
             var stock = await _stockRepository.GetByIdAsync(id);
 
             if (stock == null)
@@ -82,9 +94,12 @@ namespace api.Controllers
         }
 
         // DELETE: api/Stock/{id}
-        [HttpDelete("{id}")]
+        [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {
+            if(!ModelState.IsValid)
+                return BadRequest(ModelState);
+
             var stock = await _stockRepository.DeleteAsync(id);
 
             if (stock == null)

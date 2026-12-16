@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261215025524_AddCommentsTable";
+    public override string LastMigrationId => "20261216025216_AddStockIdToComments";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -42,11 +42,16 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("CreatedOn")
                     .HasColumnType("datetime2");
 
+                b.Property<int>("StockId")
+                    .HasColumnType("int");
+
                 b.Property<string>("Title")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
 
                 b.HasKey("Id");
+
+                b.HasIndex("StockId");
 
                 b.ToTable("Comments");
             });
@@ -114,6 +119,17 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Stocks");
             });
 
+        modelBuilder.Entity("api.Model.Comment", b =>
+            {
+                b.HasOne("api.Model.Stock", "Stock")
+                    .WithMany("Comments")
+                    .HasForeignKey("StockId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Stock");
+            });
+
         modelBuilder.Entity("api.Model.Commit", b =>
             {
                 b.HasOne("api.Model.Stock", "Stock")
@@ -125,6 +141,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("api.Model.Stock", b =>
             {
+                b.Navigation("Comments");
+
                 b.Navigation("Commits");
             });
 #pragma warning restore 612, 618

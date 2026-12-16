@@ -24,6 +24,10 @@ namespace api.Controllers
         [HttpGet]
         public async Task<ActionResult<List<CommentDto>>> GetAll()
         {
+            if(!ModelState.IsValid)
+                return BadRequest(ModelState);
+            
+
             var comments = await _commentRepository.GetAllAsync();
 
             var commentDtos = comments
@@ -37,6 +41,9 @@ namespace api.Controllers
         [HttpGet("{id:int}")]
         public async Task<ActionResult<CommentDto>> GetById(int id)
         {
+            if(!ModelState.IsValid)
+                return BadRequest(ModelState);
+
             var comment = await _commentRepository.GetByIdAsync(id);
 
             if (comment == null)
@@ -53,6 +60,9 @@ namespace api.Controllers
             [FromRoute] int stockId,
             [FromBody] CreateCommentDto commentDto)
         {
+            if(!ModelState.IsValid)
+                return BadRequest(ModelState);
+
             if (!await _stockRepository.StockExistsAsync(stockId))
             {
                 return BadRequest($"Stock with ID {stockId} not found.");
@@ -75,6 +85,9 @@ namespace api.Controllers
             [FromRoute] int id,
             [FromBody] UpdateCommentRequestDto updateDto)
         {
+            if(!ModelState.IsValid)
+                return BadRequest(ModelState);
+
             var commentModel = updateDto.ToCommentFromUpdate();
 
             var updatedComment = await _commentRepository.UpdateAsync(
@@ -95,6 +108,9 @@ namespace api.Controllers
 
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
+            if(!ModelState.IsValid)
+                return BadRequest(ModelState);
+
              var commentModel = await _commentRepository.DeleteAsync(id);  
 
                if (commentModel == null)
