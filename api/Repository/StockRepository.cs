@@ -1,5 +1,6 @@
 
 using api.Data;
+using api.Helpers;
 using api.Interface;
 using api.Model;
 using Microsoft.EntityFrameworkCore;
@@ -16,11 +17,28 @@ namespace api.Repository
         }
 
         // GET ALL
-        public async Task<List<Stock>> GetAllAsync()
+        public async Task<List<Stock>> GetAllAsync(QueryObject query)
         {
-            return await _context.Stocks
+            var stocks = _context.Stocks
                 .Include(s => s.Comments)
-                .ToListAsync();
+                .AsQueryable();
+
+            if (!string.IsNullOrEmpty(query.Symbol))
+            {
+                stocks = stocks.Where(s => s.Symbol.Contains(query.Symbol));
+            }
+
+            if (!string.IsNullOrEmpty(query.CompanyName))
+            {
+                stocks = stocks.Where(s => s.CompanyName.Contains(query.CompanyName));
+            }
+
+            if(!string.IsNullOrEmpty (query.Symbol))
+            {
+                stocks = stocks.Where(s => s.Symbol.Contains(query.Symbol));
+            }
+
+            return await stocks.ToListAsync();
         }
 
         // GET BY ID
@@ -68,5 +86,5 @@ namespace api.Repository
 
             return stock;
         }
-    }
+     }
 }

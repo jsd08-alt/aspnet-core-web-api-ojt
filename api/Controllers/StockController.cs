@@ -3,6 +3,7 @@ using api.Interface;
 using api.Mappers;
 using api.Dtos.Stock;
 using Microsoft.AspNetCore.Mvc;
+using api.Helpers;
 
 namespace api.Controllers
 {
@@ -19,12 +20,12 @@ namespace api.Controllers
 
         // GET: api/Stock
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetAll([FromQuery] QueryObject query)
         {
             if(!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            var stocks = await _stockRepository.GetAllAsync();
+            var stocks = await _stockRepository.GetAllAsync(query);
 
             var stockDtos = stocks
                 .Select(stock => stock.ToStockDto());
