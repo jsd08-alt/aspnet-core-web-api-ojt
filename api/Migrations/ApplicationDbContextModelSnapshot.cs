@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216081113_Identity";
+    public override string LastMigrationId => "20261216094614_SeedRole";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -52,6 +52,22 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasFilter("[NormalizedName] IS NOT NULL");
 
                 b.ToTable("AspNetRoles");
+
+                b.HasData(
+                    new
+                    {
+                        Id = "11111111-1111-1111-1111-111111111111",
+                        ConcurrencyStamp = "11111111-1111-1111-1111-111111111111",
+                        Name = "Admin",
+                        NormalizedName = "ADMIN"
+                    },
+                    new
+                    {
+                        Id = "22222222-2222-2222-2222-222222222222",
+                        ConcurrencyStamp = "22222222-2222-2222-2222-222222222222",
+                        Name = "user",
+                        NormalizedName = "USER"
+                    });
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
