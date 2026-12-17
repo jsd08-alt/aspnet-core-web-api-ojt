@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216094614_SeedRole";
+    public override string LastMigrationId => "20261217072100_PortfolioManyToMany";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -299,6 +299,21 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Commits");
             });
 
+        modelBuilder.Entity("api.Model.Portfolio", b =>
+            {
+                b.Property<string>("AppUserId")
+                    .HasColumnType("nvarchar(450)");
+
+                b.Property<int>("StockId")
+                    .HasColumnType("int");
+
+                b.HasKey("AppUserId", "StockId");
+
+                b.HasIndex("StockId");
+
+                b.ToTable("Portfolios");
+            });
+
         modelBuilder.Entity("api.Model.Stock", b =>
             {
                 var id = b.Property<int>("Id")
@@ -404,11 +419,37 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Stock");
             });
 
+        modelBuilder.Entity("api.Model.Portfolio", b =>
+            {
+                b.HasOne("api.Model.AppUser", "AppUser")
+                    .WithMany("Portfolios")
+                    .HasForeignKey("AppUserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("api.Model.Stock", "Stock")
+                    .WithMany("Portfolios")
+                    .HasForeignKey("StockId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("AppUser");
+
+                b.Navigation("Stock");
+            });
+
+        modelBuilder.Entity("api.Model.AppUser", b =>
+            {
+                b.Navigation("Portfolios");
+            });
+
         modelBuilder.Entity("api.Model.Stock", b =>
             {
                 b.Navigation("Comments");
 
                 b.Navigation("Commits");
+
+                b.Navigation("Portfolios");
             });
 #pragma warning restore 612, 618
     }
