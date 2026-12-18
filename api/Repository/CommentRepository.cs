@@ -1,3 +1,4 @@
+
 using api.Data;
 using api.Interface;
 using api.Model;
@@ -17,13 +18,17 @@ namespace api.Repository
         // GET ALL
         public async Task<List<Comment>> GetAllAsync()
         {
-            return await _context.Comments.ToListAsync();
+            return await _context.Comments
+                .Include(a => a.AppUser)
+                .ToListAsync();
         }
 
         // GET BY ID
         public async Task<Comment?> GetByIdAsync(int id)
         {
-            return await _context.Comments.FindAsync(id);
+            return await _context.Comments
+                .Include(a => a.AppUser)
+                .FirstOrDefaultAsync(c => c.Id == id);
         }
 
         // CREATE
@@ -40,7 +45,8 @@ namespace api.Repository
             int id,
             Comment commentModel)
         {
-            var existingComment = await _context.Comments.FindAsync(id);
+            var existingComment =
+                await _context.Comments.FindAsync(id);
 
             if (existingComment == null)
             {
@@ -55,15 +61,22 @@ namespace api.Repository
             return existingComment;
         }
 
-          public async Task<Comment?> DeleteAsync(int id)
-          {
-               var commentModel = await _context.Comments.FirstOrDefaultAsync(x => x.Id == id);
-               if (commentModel != null)
-               {
-                    _context.Comments.Remove(commentModel);
-                    await _context.SaveChangesAsync();
-               }
-               return commentModel;
-          }
-     }
+        // DELETE
+        public async Task<Comment?> DeleteAsync(int id)
+        {
+            var commentModel =
+                await _context.Comments
+                    .FirstOrDefaultAsync(x => x.Id == id);
+
+            if (commentModel == null)
+            {
+                return null;
+            }
+
+            _context.Comments.Remove(commentModel);
+            await _context.SaveChangesAsync();
+
+            return commentModel;
+        }
+    }
 }

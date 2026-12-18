@@ -21,6 +21,7 @@ namespace api.Repository
         {
             var stocks = _context.Stocks
                 .Include(s => s.Comments)
+                .ThenInclude(a => a.AppUser)
                 .AsQueryable();
 
             // FILTERING

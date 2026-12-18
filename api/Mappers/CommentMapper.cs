@@ -1,3 +1,4 @@
+
 using api.Model;
 using api.Dtos.Comment;
 
@@ -14,6 +15,7 @@ namespace api.Mappers
                 Title = commentModel.Title,
                 Content = commentModel.Content,
                 CreatedOn = commentModel.CreatedOn,
+                CreatedBy = commentModel.AppUser?.UserName ?? string.Empty,
                 StockId = commentModel.StockId
             };
         }

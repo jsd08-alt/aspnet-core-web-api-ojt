@@ -30,7 +30,7 @@ namespace api.Controllers
             var stocks = await _stockRepository.GetAllAsync(query);
 
             var stockDtos = stocks
-                .Select(stock => stock.ToStockDto());
+                .Select(stock => stock.ToStockDto()).ToList();
 
             return Ok(stockDtos);
         }

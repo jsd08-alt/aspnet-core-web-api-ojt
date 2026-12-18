@@ -2,6 +2,9 @@ using api.Interface;
 using api.Mappers;
 using api.Dtos.Comment;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Identity;
+using api.Model;
+using api.Extensions;
 
 namespace api.Controllers
 {
@@ -11,13 +14,15 @@ namespace api.Controllers
     {
         private readonly ICommentRepository _commentRepository;
         private readonly IStockRepository _stockRepository;
+        private readonly UserManager<AppUser> _userManager;
 
         public CommentController(
             ICommentRepository commentRepository,
-            IStockRepository stockRepository)
+            IStockRepository stockRepository, UserManager<AppUser> userManager)
         {
             _commentRepository = commentRepository;
             _stockRepository = stockRepository;
+            _userManager = userManager;
         }
 
         // GET ALL
@@ -68,8 +73,11 @@ namespace api.Controllers
                 return BadRequest($"Stock with ID {stockId} not found.");
             }
 
-            var commentModel = commentDto.ToCommentFromCreate(stockId);
+            var username = User.GetUsername();
+            var appUser = await _userManager.FindByNameAsync(username);
 
+            var commentModel = commentDto.ToCommentFromCreate(stockId);
+            commentModel.AppUserId = appUser.Id;
             await _commentRepository.CreateAsync(commentModel);
 
             return CreatedAtAction(
