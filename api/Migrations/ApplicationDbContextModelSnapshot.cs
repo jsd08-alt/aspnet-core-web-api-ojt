@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261217072100_PortfolioManyToMany";
+    public override string LastMigrationId => "20261218024716_CommentOneToOne";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -249,6 +249,10 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
+                b.Property<string>("AppUserId")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(450)");
+
                 b.Property<string>("Content")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
@@ -264,6 +268,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(max)");
 
                 b.HasKey("Id");
+
+                b.HasIndex("AppUserId");
 
                 b.HasIndex("StockId");
 
@@ -401,11 +407,19 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("api.Model.Comment", b =>
             {
+                b.HasOne("api.Model.AppUser", "AppUser")
+                    .WithMany()
+                    .HasForeignKey("AppUserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
                 b.HasOne("api.Model.Stock", "Stock")
                     .WithMany("Comments")
                     .HasForeignKey("StockId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+
+                b.Navigation("AppUser");
 
                 b.Navigation("Stock");
             });
