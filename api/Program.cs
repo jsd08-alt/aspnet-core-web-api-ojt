@@ -110,6 +110,7 @@ builder.Services.AddScoped<ICommentRepository, CommentRepository>();
 
 // Register Token Service
 builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IPortfolioRepository, PortfolioRepository>();
 
 var app = builder.Build();
 

@@ -23,32 +23,39 @@ namespace api.Repository
                 .Include(s => s.Comments)
                 .AsQueryable();
 
-            if (!string.IsNullOrEmpty(query.Symbol))
+            // FILTERING
+            if (!string.IsNullOrWhiteSpace(query.Symbol))
             {
-                stocks = stocks.Where(s => s.Symbol.Contains(query.Symbol));
+                stocks = stocks.Where(s =>
+                    s.Symbol.Contains(query.Symbol));
             }
 
-            if (!string.IsNullOrEmpty(query.CompanyName))
+            if (!string.IsNullOrWhiteSpace(query.CompanyName))
             {
-                stocks = stocks.Where(s => s.CompanyName.Contains(query.CompanyName));
+                stocks = stocks.Where(s =>
+                    s.CompanyName.Contains(query.CompanyName));
             }
 
-            if(!string.IsNullOrEmpty (query.Symbol))
+            // SORTING
+            if (!string.IsNullOrWhiteSpace(query.SortBy))
             {
-                stocks = stocks.Where(s => s.Symbol.Contains(query.Symbol));
-            }
-
-            if(!string.IsNullOrWhiteSpace(query.SortBy))
-            {
-                if(query.SortBy.Equals("Symbols", StringComparison.OrdinalIgnoreCase))
+                if (query.SortBy.Equals(
+                    "Symbol",
+                    StringComparison.OrdinalIgnoreCase))
                 {
-                    stocks = query.IsDescending ? stocks.OrderByDescending(s => s.Symbol) : stocks.OrderBy(s => s.Symbol);
+                    stocks = query.IsDescending
+                        ? stocks.OrderByDescending(s => s.Symbol)
+                        : stocks.OrderBy(s => s.Symbol);
                 }
             }
 
-            var skipNumber = (query.PageNumber - 1) * query.PageNumber;
+            // PAGINATION
+            var skipNumber = (query.PageNumber - 1) * query.PageSize;
 
-            return await stocks.Skip(skipNumber).Take(query.PageSize).ToListAsync();
+            return await stocks
+                .Skip(skipNumber)
+                .Take(query.PageSize)
+                .ToListAsync();
         }
 
         // GET BY ID
@@ -59,6 +66,13 @@ namespace api.Repository
                 .FirstOrDefaultAsync(s => s.Id == id);
         }
 
+        // GET BY SYMBOL
+        public async Task<Stock?> GetBySymbolAsync(string symbol)
+        {
+            return await _context.Stocks
+                .FirstOrDefaultAsync(s => s.Symbol == symbol);
+        }
+
         // CREATE
         public async Task<Stock> CreateAsync(Stock stock)
         {
@@ -66,11 +80,6 @@ namespace api.Repository
             await _context.SaveChangesAsync();
 
             return stock;
-        }
-
-       public async Task<bool> StockExistsAsync(int id)
-        {
-             return await _context.Stocks.AnyAsync(s => s.Id == id);
         }
 
         // UPDATE
@@ -96,5 +105,12 @@ namespace api.Repository
 
             return stock;
         }
-     }
+
+        // CHECK IF STOCK EXISTS
+        public async Task<bool> StockExistsAsync(int id)
+        {
+            return await _context.Stocks
+                .AnyAsync(s => s.Id == id);
+        }
+    }
 }
