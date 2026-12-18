@@ -1,4 +1,4 @@
-
+ 
 using api.Data;
 using api.Interface;
 using api.Repository;
@@ -8,20 +8,19 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi;
+using Microsoft.OpenApi.Models;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Controllers
 builder.Services
     .AddControllers()
     .AddNewtonsoftJson();
 
-builder.Services.AddOpenApi();
 builder.Services.AddEndpointsApiExplorer();
 
-// Configure Swagger
+// Swagger
 builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo
@@ -30,7 +29,6 @@ builder.Services.AddSwaggerGen(options =>
         Version = "v1"
     });
 
-    // Configure JWT Bearer Authentication
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         In = ParameterLocation.Header,
@@ -41,24 +39,38 @@ builder.Services.AddSwaggerGen(options =>
         Scheme = "bearer"
     });
 
-    // Add JWT Security Requirement
-    options.AddSecurityRequirement(document =>
-        new OpenApiSecurityRequirement
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
         {
-            [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            Array.Empty<string>()
         }
-    );
+    });
 });
 
-// Register Database Context
+// MySQL Database
+var connectionString = builder.Configuration
+    .GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException(
+        "DefaultConnection is missing from appsettings.json."
+    );
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")
+    options.UseMySql(
+        connectionString,
+        new MySqlServerVersion(new Version(8, 0, 39))
     );
 });
 
-// Configure Identity
+// Identity
 builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
 {
     options.Password.RequireDigit = true;
@@ -69,7 +81,7 @@ builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
 })
 .AddEntityFrameworkStores<ApplicationDbContext>();
 
-// Configure JWT Authentication
+// JWT Authentication
 var signingKey = builder.Configuration["JWT:SigningKey"]
     ?? throw new InvalidOperationException("JWT SigningKey is missing.");
 
@@ -104,21 +116,19 @@ builder.Services
         };
     });
 
-// Register Repositories
+// Repositories
 builder.Services.AddScoped<IStockRepository, StockRepository>();
 builder.Services.AddScoped<ICommentRepository, CommentRepository>();
-
-// Register Token Service
-builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IPortfolioRepository, PortfolioRepository>();
+
+// Token Service
+builder.Services.AddScoped<ITokenService, TokenService>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// HTTP Request Pipeline
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
-
     app.UseSwagger();
     app.UseSwaggerUI();
 }
